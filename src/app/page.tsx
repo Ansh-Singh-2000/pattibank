@@ -12,6 +12,7 @@ import {
   ChevronUp,
   History,
   IndianRupee,
+  Info,
   Play,
   Plus,
   RotateCcw,
@@ -58,6 +59,7 @@ export default function LobbyPage() {
   const [playerNames, setPlayerNames] = useState<string[]>([]);
   const [newName, setNewName] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAutoCalcInfo, setShowAutoCalcInfo] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
   // Derive active lobby rules directly from settings.defaultConfig unless overridden
@@ -138,35 +140,35 @@ export default function LobbyPage() {
   };
 
   return (
-    <main className="min-h-dvh text-[#F8FAFC] px-4 py-6 flex flex-col items-center">
+    <main className="min-h-dvh overflow-x-hidden text-[#F8FAFC] px-3 sm:px-4 py-5 flex flex-col items-center">
       <div className="w-full max-w-lg space-y-5">
         {/* Header */}
-        <header className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] flex items-center justify-center shadow-[0_0_24px_rgba(251,191,36,0.35)]">
-              <Spade className="w-5 h-5 text-[#070B12] fill-[#070B12]" />
+        <header className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.3)] shrink-0">
+              <Spade className="w-4 h-4 sm:w-5 sm:h-5 text-[#070B12] fill-[#070B12]" />
             </div>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-[#F8FAFC] to-[#FBBF24] bg-clip-text text-transparent">
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-[#F8FAFC] to-[#FBBF24] bg-clip-text text-transparent truncate">
                 PattiBank
               </h1>
-              <p className="text-xs text-[#94A3B8]">
-
+              <p className="text-[11px] text-[#94A3B8] truncate">
+                Digital Banker (INR ₹)
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={() => router.push('/saved')}
               title="Saved Games"
               aria-label="Saved Games"
-              className="relative p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#FBBF24] hover:bg-white/10 active:scale-95 transition"
+              className="relative p-1.5 sm:p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#FBBF24] hover:bg-white/10 active:scale-95 transition"
             >
-              <Bookmark className="w-4 h-4" />
+              <Bookmark className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               {mounted && savedGames.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#10B981] text-[#070B12] text-[9px] font-extrabold flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#10B981] text-[#070B12] text-[8px] font-extrabold flex items-center justify-center">
                   {savedGames.length}
                 </span>
               )}
@@ -176,23 +178,23 @@ export default function LobbyPage() {
               onClick={() => router.push('/history')}
               title="Match History"
               aria-label="Match History"
-              className="p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 active:scale-95 transition"
+              className="p-1.5 sm:p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 active:scale-95 transition"
             >
-              <History className="w-4 h-4" />
+              <History className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
             <button
               type="button"
               onClick={() => router.push('/settings')}
               title="App Settings"
               aria-label="App Settings"
-              className="p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 active:scale-95 transition"
+              className="p-1.5 sm:p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 active:scale-95 transition"
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
             <button
               type="button"
               onClick={() => setGuideOpen(true)}
-              className="px-3 py-2 rounded-xl bg-[#131B26] border border-[#38BDF8]/35 text-[#38BDF8] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#38BDF8]/15 active:scale-95 transition"
+              className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-[#131B26] border border-[#38BDF8]/35 text-[#38BDF8] text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 hover:bg-[#38BDF8]/15 active:scale-95 transition"
             >
               <BookOpen className="w-3.5 h-3.5" />
               Rules
@@ -336,26 +338,44 @@ export default function LobbyPage() {
 
         {/* Stakes & Rules Card (Synced with Settings + Auto-Calculate) */}
         <section className="rounded-2xl bg-[#131B26]/90 backdrop-blur-md border border-white/10 p-4 space-y-4 shadow-xl">
-          {/* Auto-Calculate Toggle */}
-          <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#102A20]/60 border border-[#10B981]/30 cursor-pointer">
-            <div>
-              <p className="text-xs font-bold text-[#10B981] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                Auto-Calculate Standard Ratios
-              </p>
-              <p className="text-[11px] text-[#94A3B8]">
-                Boot = 1% Balance • Chaal = 128× Boot • Pot = 1024× Boot
-              </p>
+          {/* Auto-Calculate Toggle + Info Button */}
+          <div className="rounded-xl bg-[#102A20]/60 border border-[#10B981]/30 p-2.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Sparkles className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                <span className="text-xs font-bold text-[#10B981] truncate">
+                  Auto-Calculate Standard Ratios
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAutoCalcInfo((v) => !v)}
+                  aria-label="Show auto-calculation rules"
+                  title="Show calculation rules"
+                  className="p-1 rounded-full text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 transition shrink-0"
+                >
+                  <Info className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <input
+                type="checkbox"
+                checked={autoCalc}
+                onChange={(e) =>
+                  updateSettings({ autoCalculateRules: e.target.checked })
+                }
+                aria-label="Toggle auto-calculate standard ratios"
+                className="w-4 h-4 accent-[#10B981] shrink-0 cursor-pointer"
+              />
             </div>
-            <input
-              type="checkbox"
-              checked={autoCalc}
-              onChange={(e) =>
-                updateSettings({ autoCalculateRules: e.target.checked })
-              }
-              className="w-4 h-4 accent-[#10B981]"
-            />
-          </label>
+
+            {showAutoCalcInfo && (
+              <div className="rounded-lg bg-[#070B12]/70 border border-white/10 px-2.5 py-2 text-[11px] text-[#CBD5E1] space-y-0.5">
+                <p>Entering any one field updates the others using standard Teen Patti ratios:</p>
+                <p className="font-mono text-[#10B981]">• Boot = 1% of Starting Balance</p>
+                <p className="font-mono text-[#FBBF24]">• Chaal Limit = 128 × Boot</p>
+                <p className="font-mono text-[#38BDF8]">• Pot Limit (Auto-Show) = 1,024 × Boot</p>
+              </div>
+            )}
+          </div>
 
           {/* Custom Starting Balance */}
           <div className="space-y-2">
@@ -386,10 +406,9 @@ export default function LobbyPage() {
                   key={val}
                   type="button"
                   onClick={() => updateLobbyRule('startingBalance', val)}
-                  className={`py-1.5 rounded-lg font-mono text-xs font-bold border transition ${
-                    effectiveConfig.startingBalance === val
-                      ? 'bg-[#10B981]/20 border-[#10B981] text-[#10B981]'
-                      : 'bg-[#070B12]/70 border-white/10 text-[#94A3B8] hover:text-[#F8FAFC]'
+                  className={`py-1.5 rounded-lg font-mono text-xs font-bold border transition ${effectiveConfig.startingBalance === val
+                    ? 'bg-[#10B981]/20 border-[#10B981] text-[#10B981]'
+                    : 'bg-[#070B12]/70 border-white/10 text-[#94A3B8] hover:text-[#F8FAFC]'
                     }`}
                 >
                   {formatINR(val)}
@@ -427,10 +446,9 @@ export default function LobbyPage() {
                   key={val}
                   type="button"
                   onClick={() => updateLobbyRule('bootAmount', val)}
-                  className={`py-1.5 rounded-lg font-mono text-xs font-bold border transition ${
-                    effectiveConfig.bootAmount === val
-                      ? 'bg-[#FBBF24]/20 border-[#FBBF24] text-[#FBBF24]'
-                      : 'bg-[#070B12]/70 border-white/10 text-[#94A3B8] hover:text-[#F8FAFC]'
+                  className={`py-1.5 rounded-lg font-mono text-xs font-bold border transition ${effectiveConfig.bootAmount === val
+                    ? 'bg-[#FBBF24]/20 border-[#FBBF24] text-[#FBBF24]'
+                    : 'bg-[#070B12]/70 border-white/10 text-[#94A3B8] hover:text-[#F8FAFC]'
                     }`}
                 >
                   {formatINR(val)}

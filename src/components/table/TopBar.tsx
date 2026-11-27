@@ -31,17 +31,17 @@ export function TopBar({
   onOpenMenu,
 }: TopBarProps) {
   return (
-    <header className="flex items-center justify-between px-3 py-2.5 border-b border-white/10 bg-[#070B12]/90 backdrop-blur-md shrink-0">
-      <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#102A20] border border-[#10B981]/35 text-xs font-bold text-[#10B981]">
-          Round #{roundNumber}
+    <header className="flex items-center justify-between px-2.5 sm:px-3 py-2 border-b border-white/10 bg-[#070B12]/90 backdrop-blur-md shrink-0 gap-2">
+      <div className="flex items-center gap-1.5 min-w-0">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#102A20] border border-[#10B981]/35 text-[11px] sm:text-xs font-bold text-[#10B981] shrink-0">
+          R#{roundNumber}
         </span>
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#131B26] border border-[#FBBF24]/25 text-xs font-mono tabular-nums font-bold text-[#FBBF24]">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#131B26] border border-[#FBBF24]/25 text-[11px] sm:text-xs font-mono tabular-nums font-bold text-[#FBBF24] truncate">
           Unit: {formatINR(currentBlindStake)}
         </span>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1 shrink-0">
         <button
           type="button"
           onClick={onUndo}

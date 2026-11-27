@@ -8,6 +8,7 @@ import {
   Check,
   History,
   IndianRupee,
+  Info,
   RotateCcw,
   Settings,
   Sliders,
@@ -41,6 +42,7 @@ export default function SettingsPage() {
   );
 
   const [savedToast, setSavedToast] = useState(false);
+  const [showAutoCalcInfo, setShowAutoCalcInfo] = useState(false);
 
   if (!mounted) {
     return (
@@ -225,26 +227,44 @@ export default function SettingsPage() {
             )}
           </div>
 
-          <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#102A20]/60 border border-[#10B981]/30 cursor-pointer">
-            <div>
-              <p className="text-xs font-bold text-[#10B981] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                Auto-Calculate Standard Ratios
-              </p>
-              <p className="text-[11px] text-[#94A3B8]">
-                Boot = 1% Balance • Chaal = 128× Boot • Pot = 1024× Boot
-              </p>
+          <div className="rounded-xl bg-[#102A20]/60 border border-[#10B981]/30 p-2.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Sparkles className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                <span className="text-xs font-bold text-[#10B981] truncate">
+                  Auto-Calculate Standard Ratios
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAutoCalcInfo((v) => !v)}
+                  aria-label="Show auto-calculation rules"
+                  title="Show calculation rules"
+                  className="p-1 rounded-full text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 transition shrink-0"
+                >
+                  <Info className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.autoCalculateRules}
+                onChange={(e) => {
+                  updateSettings({ autoCalculateRules: e.target.checked });
+                  triggerSaved();
+                }}
+                aria-label="Toggle auto-calculate standard ratios"
+                className="w-5 h-5 accent-[#10B981] shrink-0 cursor-pointer"
+              />
             </div>
-            <input
-              type="checkbox"
-              checked={settings.autoCalculateRules}
-              onChange={(e) => {
-                updateSettings({ autoCalculateRules: e.target.checked });
-                triggerSaved();
-              }}
-              className="w-5 h-5 accent-[#10B981]"
-            />
-          </label>
+
+            {showAutoCalcInfo && (
+              <div className="rounded-lg bg-[#070B12]/70 border border-white/10 px-2.5 py-2 text-[11px] text-[#CBD5E1] space-y-0.5">
+                <p>Entering any one field updates the others using standard Teen Patti ratios:</p>
+                <p className="font-mono text-[#10B981]">• Boot = 1% of Starting Balance</p>
+                <p className="font-mono text-[#FBBF24]">• Chaal Limit = 128 × Boot</p>
+                <p className="font-mono text-[#38BDF8]">• Pot Limit (Auto-Show) = 1,024 × Boot</p>
+              </div>
+            )}
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
