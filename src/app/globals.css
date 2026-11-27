@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-obsidian: #070B12;
+  --color-felt: #0F291E;
+  --color-slate-card: #131B26;
+  --color-emerald: #10B981;
+  --color-gold: #FBBF24;
+  --color-cyan: #38BDF8;
+  --color-crimson: #F43F5E;
+  --color-snow: #F8FAFC;
+  --color-ash: #94A3B8;
+
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --background: #070B12;
+  --foreground: #F8FAFC;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.16), transparent),
+    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(251, 191, 36, 0.08), transparent),
+    #070B12;
+  color: #F8FAFC;
+  overscroll-behavior: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse-ring {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 0 22px rgba(16, 185, 129, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.18), 0 0 32px rgba(16, 185, 129, 0.45);
+  }
+}
+
+.active-turn-ring {
+  animation: pulse-ring 1.9s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.felt-surface {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.12), transparent 65%),
+    radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.18), transparent 70%),
+    linear-gradient(180deg, #102A20 0%, #0A1B14 100%);
+}
