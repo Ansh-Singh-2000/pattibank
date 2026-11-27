@@ -4,17 +4,20 @@ import { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
+  Bookmark,
   Check,
   History,
   IndianRupee,
   RotateCcw,
   Settings,
   Sliders,
+  Sparkles,
   Trash2,
   Volume2,
 } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 import { soundEngine } from '@/lib/soundEffects';
+import { calculateStandardTableConfig } from '@/lib/teenPattiEngine';
 import { formatINR } from '@/lib/utils';
 
 export default function SettingsPage() {
@@ -23,6 +26,7 @@ export default function SettingsPage() {
     settings,
     phase,
     config,
+    savedGames,
     matchHistory,
     updateSettings,
     updateLiveConfig,
@@ -63,9 +67,41 @@ export default function SettingsPage() {
     triggerSaved();
   };
 
-  const handleDefaultChange = (
-    key: keyof typeof settings.defaultConfig,
-    value: number | boolean
+  const handleNumericRuleChange = (
+    field: 'startingBalance' | 'bootAmount' | 'chaalLimit' | 'potLimit',
+    rawVal: number
+  ) => {
+    const val = Math.max(1, rawVal || 1);
+    if (settings.autoCalculateRules) {
+      const calculated = calculateStandardTableConfig(
+        field,
+        val,
+        settings.defaultConfig
+      );
+      updateSettings({ defaultConfig: calculated });
+      if (isLiveGame) {
+        updateLiveConfig({
+          chaalLimit: calculated.chaalLimit,
+          potLimit: calculated.potLimit,
+        });
+      }
+    } else {
+      updateSettings({
+        defaultConfig: {
+          ...settings.defaultConfig,
+          [field]: val,
+        },
+      });
+      if (isLiveGame && (field === 'chaalLimit' || field === 'potLimit')) {
+        updateLiveConfig({ [field]: val });
+      }
+    }
+    triggerSaved();
+  };
+
+  const handleToggleRule = (
+    key: 'allowSideShow' | 'allowRebuys',
+    value: boolean
   ) => {
     updateSettings({
       defaultConfig: {
@@ -73,7 +109,7 @@ export default function SettingsPage() {
         [key]: value,
       },
     });
-    if (isLiveGame && (key === 'allowSideShow' || key === 'allowRebuys' || key === 'chaalLimit' || key === 'potLimit')) {
+    if (isLiveGame) {
       updateLiveConfig({ [key]: value });
     }
     triggerSaved();
@@ -189,6 +225,27 @@ export default function SettingsPage() {
             )}
           </div>
 
+          <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#102A20]/60 border border-[#10B981]/30 cursor-pointer">
+            <div>
+              <p className="text-xs font-bold text-[#10B981] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Auto-Calculate Standard Ratios
+              </p>
+              <p className="text-[11px] text-[#94A3B8]">
+                Boot = 1% Balance • Chaal = 128× Boot • Pot = 1024× Boot
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              checked={settings.autoCalculateRules}
+              onChange={(e) => {
+                updateSettings({ autoCalculateRules: e.target.checked });
+                triggerSaved();
+              }}
+              className="w-5 h-5 accent-[#10B981]"
+            />
+          </label>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] text-[#94A3B8] mb-1">
@@ -201,9 +258,9 @@ export default function SettingsPage() {
                   min={10}
                   value={settings.defaultConfig.startingBalance}
                   onChange={(e) =>
-                    handleDefaultChange(
+                    handleNumericRuleChange(
                       'startingBalance',
-                      Math.max(10, Number(e.target.value) || 1000)
+                      Number(e.target.value)
                     )
                   }
                   className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#070B12] border border-white/15 font-mono text-sm text-[#F8FAFC]"
@@ -222,9 +279,9 @@ export default function SettingsPage() {
                   min={1}
                   value={settings.defaultConfig.bootAmount}
                   onChange={(e) =>
-                    handleDefaultChange(
+                    handleNumericRuleChange(
                       'bootAmount',
-                      Math.max(1, Number(e.target.value) || 10)
+                      Number(e.target.value)
                     )
                   }
                   className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#070B12] border border-white/15 font-mono text-sm text-[#F8FAFC]"
@@ -238,12 +295,12 @@ export default function SettingsPage() {
               </label>
               <input
                 type="number"
-                min={20}
+                min={4}
                 value={isLiveGame ? config.chaalLimit : settings.defaultConfig.chaalLimit}
                 onChange={(e) =>
-                  handleDefaultChange(
+                  handleNumericRuleChange(
                     'chaalLimit',
-                    Math.max(20, Number(e.target.value) || 1280)
+                    Number(e.target.value)
                   )
                 }
                 className="w-full px-3 py-2 rounded-xl bg-[#070B12] border border-white/15 font-mono text-sm text-[#F8FAFC]"
@@ -256,12 +313,12 @@ export default function SettingsPage() {
               </label>
               <input
                 type="number"
-                min={40}
+                min={8}
                 value={isLiveGame ? config.potLimit : settings.defaultConfig.potLimit}
                 onChange={(e) =>
-                  handleDefaultChange(
+                  handleNumericRuleChange(
                     'potLimit',
-                    Math.max(40, Number(e.target.value) || 10240)
+                    Number(e.target.value)
                   )
                 }
                 className="w-full px-3 py-2 rounded-xl bg-[#070B12] border border-white/15 font-mono text-sm text-[#F8FAFC]"
@@ -274,7 +331,7 @@ export default function SettingsPage() {
             <input
               type="checkbox"
               checked={isLiveGame ? config.allowSideShow : settings.defaultConfig.allowSideShow}
-              onChange={(e) => handleDefaultChange('allowSideShow', e.target.checked)}
+              onChange={(e) => handleToggleRule('allowSideShow', e.target.checked)}
               className="w-5 h-5 accent-[#10B981]"
             />
           </label>
@@ -284,17 +341,31 @@ export default function SettingsPage() {
             <input
               type="checkbox"
               checked={isLiveGame ? config.allowRebuys : settings.defaultConfig.allowRebuys}
-              onChange={(e) => handleDefaultChange('allowRebuys', e.target.checked)}
+              onChange={(e) => handleToggleRule('allowRebuys', e.target.checked)}
               className="w-5 h-5 accent-[#10B981]"
             />
           </label>
         </section>
 
-        {/* History & Data */}
+        {/* Saved Games, History & Data */}
         <section className="rounded-2xl bg-[#131B26]/90 border border-white/10 p-4 space-y-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-            Data &amp; Match History
+            Saved Games &amp; History
           </h2>
+
+          <button
+            type="button"
+            onClick={() => router.push('/saved')}
+            className="w-full py-3 px-3.5 rounded-xl bg-[#070B12]/80 border border-white/10 text-sm font-semibold text-[#F8FAFC] flex items-center justify-between hover:bg-white/5 transition"
+          >
+            <span className="flex items-center gap-2">
+              <Bookmark className="w-4 h-4 text-[#FBBF24]" />
+              Saved Mid-Games
+            </span>
+            <span className="font-mono text-xs text-[#94A3B8]">
+              {savedGames.length} saved
+            </span>
+          </button>
 
           <button
             type="button"

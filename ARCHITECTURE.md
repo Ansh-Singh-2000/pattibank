@@ -22,7 +22,8 @@ PattiBank/
 │   │   ├── page.tsx                  # Screen 1: Lobby / Table Setup (empty roster, custom INR inputs)
 │   │   ├── table/page.tsx            # Screen 2: Live Table (zero-scroll 100dvh auto-scaled grid)
 │   │   ├── summary/page.tsx          # Screen 4: End-of-Session Settlement + PNG Image Share
-│   │   ├── settings/page.tsx         # App Settings (audio, ergonomics, default/live table rules)
+│   │   ├── settings/page.tsx         # App Settings (audio, ergonomics, auto-calc, default/live rules)
+│   │   ├── saved/page.tsx            # Saved Mid-Games page (pause & resume tables)
 │   │   └── history/page.tsx          # Recorded Match History + per-match PNG export
 │   ├── components/
 │   │   ├── pwa/

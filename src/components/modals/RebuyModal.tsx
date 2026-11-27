@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Settings, Trash2, UserPlus, X, LogOut } from 'lucide-react';
+import { Bookmark, Plus, Settings, Trash2, UserPlus, X, LogOut } from 'lucide-react';
+import { useGameStore } from '@/store/useGameStore';
 import { formatChips } from '@/lib/utils';
 import type { GamePhase, Player, TableConfig } from '@/types/game';
 
@@ -31,8 +32,17 @@ export function RebuyModal({
   onEndSession,
 }: RebuyModalProps) {
   const router = useRouter();
+  const saveCurrentGame = useGameStore((s) => s.saveCurrentGame);
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [saveName, setSaveName] = useState('');
   const [rebuyAmount, setRebuyAmount] = useState(config.startingBalance);
+
+  const handleSaveAndExit = () => {
+    saveCurrentGame(saveName, true);
+    setSaveName('');
+    onClose();
+    router.push('/');
+  };
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,17 +187,48 @@ export function RebuyModal({
             </div>
 
             <div className="p-4 border-t border-white/10 bg-[#0B0F14]/60 space-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  router.push('/settings');
-                }}
-                className="w-full py-2.5 rounded-xl bg-[#131B26] border border-white/10 text-[#F8FAFC] font-semibold text-xs flex items-center justify-center gap-2 hover:bg-white/10 transition"
-              >
-                <Settings className="w-4 h-4 text-[#FBBF24]" />
-                Open App Settings
-              </button>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={saveName}
+                  onChange={(e) => setSaveName(e.target.value)}
+                  placeholder="Optional save name..."
+                  maxLength={32}
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#131B26] border border-white/10 text-xs text-[#F8FAFC] placeholder:text-[#94A3B8]/50 focus:outline-none focus:border-[#FBBF24]"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveAndExit}
+                  className="px-3 py-2 rounded-xl bg-[#FBBF24]/15 border border-[#FBBF24]/45 text-[#FBBF24] font-bold text-xs inline-flex items-center gap-1.5 hover:bg-[#FBBF24]/25 transition shrink-0"
+                >
+                  <Bookmark className="w-3.5 h-3.5" />
+                  Save &amp; Exit
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    router.push('/saved');
+                  }}
+                  className="py-2.5 rounded-xl bg-[#131B26] border border-white/10 text-[#F8FAFC] font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-white/10 transition"
+                >
+                  <Bookmark className="w-3.5 h-3.5 text-[#FBBF24]" />
+                  Saved Games
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    router.push('/settings');
+                  }}
+                  className="py-2.5 rounded-xl bg-[#131B26] border border-white/10 text-[#F8FAFC] font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-white/10 transition"
+                >
+                  <Settings className="w-3.5 h-3.5 text-[#38BDF8]" />
+                  Settings
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={onEndSession}

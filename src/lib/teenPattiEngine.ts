@@ -6,6 +6,54 @@ import type {
 } from '@/types/game';
 
 /**
+ * Auto-calculates standard Teen Patti table rules when any single rule field changes:
+ * - bootAmount = 1% of startingBalance (startingBalance = 100 * bootAmount)
+ * - chaalLimit = 128 * bootAmount
+ * - potLimit = 1024 * bootAmount
+ */
+export function calculateStandardTableConfig(
+  changedField: 'startingBalance' | 'bootAmount' | 'chaalLimit' | 'potLimit',
+  rawValue: number,
+  current: TableConfig
+): TableConfig {
+  const val = Math.max(1, Math.round(rawValue));
+  let bootAmount = current.bootAmount;
+  let startingBalance = current.startingBalance;
+  let chaalLimit = current.chaalLimit;
+  let potLimit = current.potLimit;
+
+  if (changedField === 'startingBalance') {
+    startingBalance = Math.max(10, val);
+    bootAmount = Math.max(1, Math.round(startingBalance * 0.01));
+    chaalLimit = bootAmount * 128;
+    potLimit = bootAmount * 1024;
+  } else if (changedField === 'bootAmount') {
+    bootAmount = val;
+    startingBalance = bootAmount * 100;
+    chaalLimit = bootAmount * 128;
+    potLimit = bootAmount * 1024;
+  } else if (changedField === 'chaalLimit') {
+    chaalLimit = Math.max(4, val);
+    bootAmount = Math.max(1, Math.round(chaalLimit / 128));
+    startingBalance = bootAmount * 100;
+    potLimit = bootAmount * 1024;
+  } else if (changedField === 'potLimit') {
+    potLimit = Math.max(8, val);
+    bootAmount = Math.max(1, Math.round(potLimit / 1024));
+    startingBalance = bootAmount * 100;
+    chaalLimit = bootAmount * 128;
+  }
+
+  return {
+    ...current,
+    startingBalance,
+    bootAmount,
+    chaalLimit,
+    potLimit,
+  };
+}
+
+/**
  * Returns indices of all players who have not packed in the current round.
  */
 export function getActivePlayerIndices(players: Player[]): number[] {

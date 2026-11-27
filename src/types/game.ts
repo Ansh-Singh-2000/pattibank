@@ -78,7 +78,16 @@ export interface AppSettings {
   soundEnabled: boolean;
   showInlineSeatActions: boolean;
   confirmBeforePack: boolean;
+  autoCalculateRules: boolean;
   defaultConfig: TableConfig;
+}
+
+export interface SavedGame {
+  id: string;
+  name: string;
+  savedAt: number;
+  snapshot: GameSnapshot;
+  historyStack: GameSnapshot[];
 }
 
 export interface MatchPlayerResult {

@@ -22,6 +22,7 @@ import type {
   GameState,
   MatchRecord,
   Player,
+  SavedGame,
   TableConfig,
 } from '@/types/game';
 
@@ -57,12 +58,16 @@ interface GameActions {
   muted: boolean;
   toggleMute: () => void;
 
-  // Settings & Match History
+  // Settings, Saved Games & Match History
   settings: AppSettings;
+  savedGames: SavedGame[];
   matchHistory: MatchRecord[];
   currentMatchRecorded: boolean;
   updateSettings: (partial: Partial<AppSettings>) => void;
   updateLiveConfig: (partial: Partial<TableConfig>) => void;
+  saveCurrentGame: (customName?: string, exitToLobby?: boolean) => void;
+  resumeSavedGame: (id: string) => boolean;
+  deleteSavedGame: (id: string) => void;
   deleteMatchRecord: (id: string) => void;
   clearMatchHistory: () => void;
 
@@ -121,11 +126,13 @@ export const useGameStore = create<GameState & GameActions>()(
       historyStack: [],
       muted: false,
       currentMatchRecorded: false,
+      savedGames: [],
       matchHistory: [],
       settings: {
         soundEnabled: true,
         showInlineSeatActions: true,
         confirmBeforePack: false,
+        autoCalculateRules: true,
         defaultConfig: { ...initialSnapshot.config },
       },
 
@@ -155,6 +162,55 @@ export const useGameStore = create<GameState & GameActions>()(
             ...partial,
           },
         });
+      },
+
+      saveCurrentGame: (customName, exitToLobby = false) => {
+        const state = get();
+        if (state.players.length < 2 || state.phase === 'LOBBY') return;
+
+        const defaultName = `Round #${state.roundNumber} • ${state.players
+          .slice(0, 3)
+          .map((p) => p.name)
+          .join(', ')}${state.players.length > 3 ? ` +${state.players.length - 3}` : ''}`;
+
+        const saved: SavedGame = {
+          id: `save-${Date.now()}`,
+          name: customName?.trim() || defaultName,
+          savedAt: Date.now(),
+          snapshot: extractSnapshot(state),
+          historyStack: state.historyStack,
+        };
+
+        if (exitToLobby) {
+          set({
+            ...initialSnapshot,
+            historyStack: [],
+            currentMatchRecorded: false,
+            savedGames: [saved, ...state.savedGames].slice(0, 25),
+          });
+        } else {
+          set({
+            savedGames: [saved, ...state.savedGames].slice(0, 25),
+          });
+        }
+      },
+
+      resumeSavedGame: (id) => {
+        const state = get();
+        const found = state.savedGames.find((g) => g.id === id);
+        if (!found) return false;
+        set({
+          ...found.snapshot,
+          historyStack: found.historyStack,
+          currentMatchRecorded: false,
+        });
+        return true;
+      },
+
+      deleteSavedGame: (id) => {
+        set((s) => ({
+          savedGames: s.savedGames.filter((g) => g.id !== id),
+        }));
       },
 
       deleteMatchRecord: (id) => {

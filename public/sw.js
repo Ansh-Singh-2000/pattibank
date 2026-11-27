@@ -1,5 +1,5 @@
-const CACHE_NAME = 'pattibank-v1';
-const PRECACHE_URLS = ['/', '/table', '/summary', '/settings', '/history'];
+const CACHE_NAME = 'pattibank-v2';
+const PRECACHE_URLS = ['/', '/table', '/summary', '/settings', '/history', '/saved'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

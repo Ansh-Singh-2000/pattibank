@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUp,
   BookOpen,
+  Bookmark,
   ChevronDown,
   ChevronUp,
   History,
@@ -16,10 +17,12 @@ import {
   RotateCcw,
   Settings,
   Spade,
+  Sparkles,
   Trash2,
   Users,
 } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
+import { calculateStandardTableConfig } from '@/lib/teenPattiEngine';
 import { AVATAR_COLORS, formatINR } from '@/lib/utils';
 import { HandRanksDrawer } from '@/components/modals/HandRanksDrawer';
 import type { TableConfig } from '@/types/game';
@@ -33,13 +36,15 @@ export default function LobbyPage() {
     players: savedPlayers,
     phase: savedPhase,
     roundNumber: savedRound,
+    savedGames,
     settings,
+    updateSettings,
     startGame,
     resetAll,
   } = useGameStore();
 
   const mounted = useSyncExternalStore(
-    () => () => {},
+    () => () => { },
     () => true,
     () => false
   );
@@ -50,47 +55,48 @@ export default function LobbyPage() {
     savedPhase !== 'LOBBY' &&
     savedPhase !== 'ENDED';
 
-  // Start with empty player roster as requested
   const [playerNames, setPlayerNames] = useState<string[]>([]);
   const [newName, setNewName] = useState('');
-
-  // Custom INR inputs (initialized from Settings defaults)
-  const [startingBalanceInput, setStartingBalanceInput] = useState(() =>
-    String(settings.defaultConfig.startingBalance)
-  );
-  const [bootAmountInput, setBootAmountInput] = useState(() =>
-    String(settings.defaultConfig.bootAmount)
-  );
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [chaalLimitInput, setChaalLimitInput] = useState(() =>
-    String(settings.defaultConfig.chaalLimit)
-  );
-  const [potLimitInput, setPotLimitInput] = useState(() =>
-    String(settings.defaultConfig.potLimit)
-  );
-  const [allowSideShow, setAllowSideShow] = useState(
-    () => settings.defaultConfig.allowSideShow
-  );
-  const [allowRebuys, setAllowRebuys] = useState(
-    () => settings.defaultConfig.allowRebuys
-  );
   const [guideOpen, setGuideOpen] = useState(false);
 
-  const startingBalance = Math.max(1, Number(startingBalanceInput) || 0);
-  const bootAmount = Math.max(1, Number(bootAmountInput) || 0);
+  // Derive active lobby rules directly from settings.defaultConfig unless overridden
+  const [lobbyOverrides, setLobbyOverrides] = useState<Partial<TableConfig>>({});
 
-  const handleShortcutBalance = (val: number) => {
-    setStartingBalanceInput(String(val));
-    const autoBoot = Math.max(5, Math.round(val * 0.01));
-    setBootAmountInput(String(autoBoot));
-    setChaalLimitInput(String(autoBoot * 128));
-    setPotLimitInput(String(autoBoot * 1024));
+  const effectiveConfig: TableConfig = {
+    ...(mounted ? settings.defaultConfig : {
+      startingBalance: 1000,
+      bootAmount: 10,
+      chaalLimit: 1280,
+      potLimit: 10240,
+      allowSideShow: true,
+      allowRebuys: true,
+    }),
+    ...lobbyOverrides,
   };
 
-  const handleShortcutBoot = (val: number) => {
-    setBootAmountInput(String(val));
-    setChaalLimitInput(String(val * 128));
-    setPotLimitInput(String(val * 1024));
+  const autoCalc = mounted ? settings.autoCalculateRules : true;
+
+  const updateLobbyRule = (
+    field: 'startingBalance' | 'bootAmount' | 'chaalLimit' | 'potLimit',
+    rawValue: number
+  ) => {
+    const val = Math.max(1, rawValue || 0);
+    if (autoCalc && val > 0) {
+      const calculated = calculateStandardTableConfig(field, val, effectiveConfig);
+      setLobbyOverrides((prev) => ({
+        ...prev,
+        startingBalance: calculated.startingBalance,
+        bootAmount: calculated.bootAmount,
+        chaalLimit: calculated.chaalLimit,
+        potLimit: calculated.potLimit,
+      }));
+    } else {
+      setLobbyOverrides((prev) => ({
+        ...prev,
+        [field]: val,
+      }));
+    }
   };
 
   const handleAddPlayer = (e: React.FormEvent) => {
@@ -114,19 +120,20 @@ export default function LobbyPage() {
   };
 
   const handleStart = () => {
-    if (playerNames.length < 2 || startingBalance <= 0 || bootAmount <= 0) return;
-    const parsedChaal = Number(chaalLimitInput) || bootAmount * 128;
-    const parsedPot = Number(potLimitInput) || bootAmount * 1024;
+    if (
+      playerNames.length < 2 ||
+      effectiveConfig.startingBalance <= 0 ||
+      effectiveConfig.bootAmount <= 0
+    ) {
+      return;
+    }
 
-    const config: TableConfig = {
-      startingBalance,
-      bootAmount,
-      chaalLimit: Math.max(bootAmount * 4, parsedChaal),
-      potLimit: Math.max(bootAmount * 8, parsedPot),
-      allowSideShow,
-      allowRebuys,
+    const finalConfig: TableConfig = {
+      ...effectiveConfig,
+      chaalLimit: Math.max(effectiveConfig.bootAmount * 4, effectiveConfig.chaalLimit),
+      potLimit: Math.max(effectiveConfig.bootAmount * 8, effectiveConfig.potLimit),
     };
-    startGame(playerNames, config);
+    startGame(playerNames, finalConfig);
     router.push('/table');
   };
 
@@ -134,7 +141,7 @@ export default function LobbyPage() {
     <main className="min-h-dvh text-[#F8FAFC] px-4 py-6 flex flex-col items-center">
       <div className="w-full max-w-lg space-y-5">
         {/* Header */}
-        <header className="flex items-center justify-between gap-3">
+        <header className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] flex items-center justify-center shadow-[0_0_24px_rgba(251,191,36,0.35)]">
               <Spade className="w-5 h-5 text-[#070B12] fill-[#070B12]" />
@@ -144,12 +151,26 @@ export default function LobbyPage() {
                 PattiBank
               </h1>
               <p className="text-xs text-[#94A3B8]">
-                Teen Patti Digital Banker (INR ₹)
+
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => router.push('/saved')}
+              title="Saved Games"
+              aria-label="Saved Games"
+              className="relative p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#FBBF24] hover:bg-white/10 active:scale-95 transition"
+            >
+              <Bookmark className="w-4 h-4" />
+              {mounted && savedGames.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#10B981] text-[#070B12] text-[9px] font-extrabold flex items-center justify-center">
+                  {savedGames.length}
+                </span>
+              )}
+            </button>
             <button
               type="button"
               onClick={() => router.push('/history')}
@@ -194,7 +215,7 @@ export default function LobbyPage() {
               <button
                 type="button"
                 onClick={resetAll}
-                title="Discard saved table"
+                title="Discard active table"
                 className="p-2 rounded-xl bg-black/30 text-[#94A3B8] hover:text-[#F43F5E] transition"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -313,8 +334,29 @@ export default function LobbyPage() {
           )}
         </section>
 
-        {/* Stakes & Rules Card (Custom INR) */}
+        {/* Stakes & Rules Card (Synced with Settings + Auto-Calculate) */}
         <section className="rounded-2xl bg-[#131B26]/90 backdrop-blur-md border border-white/10 p-4 space-y-4 shadow-xl">
+          {/* Auto-Calculate Toggle */}
+          <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#102A20]/60 border border-[#10B981]/30 cursor-pointer">
+            <div>
+              <p className="text-xs font-bold text-[#10B981] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Auto-Calculate Standard Ratios
+              </p>
+              <p className="text-[11px] text-[#94A3B8]">
+                Boot = 1% Balance • Chaal = 128× Boot • Pot = 1024× Boot
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              checked={autoCalc}
+              onChange={(e) =>
+                updateSettings({ autoCalculateRules: e.target.checked })
+              }
+              className="w-4 h-4 accent-[#10B981]"
+            />
+          </label>
+
           {/* Custom Starting Balance */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -322,7 +364,7 @@ export default function LobbyPage() {
                 Starting Balance (INR)
               </label>
               <span className="font-mono text-xs font-bold text-[#10B981]">
-                {formatINR(startingBalance)}
+                {formatINR(effectiveConfig.startingBalance)}
               </span>
             </div>
             <div className="relative">
@@ -330,8 +372,10 @@ export default function LobbyPage() {
               <input
                 type="number"
                 min={10}
-                value={startingBalanceInput}
-                onChange={(e) => setStartingBalanceInput(e.target.value)}
+                value={effectiveConfig.startingBalance}
+                onChange={(e) =>
+                  updateLobbyRule('startingBalance', Number(e.target.value))
+                }
                 placeholder="Enter any starting ₹ balance"
                 className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#070B12] border border-white/15 font-mono text-sm font-bold text-[#F8FAFC] focus:outline-none focus:border-[#10B981]"
               />
@@ -341,12 +385,12 @@ export default function LobbyPage() {
                 <button
                   key={val}
                   type="button"
-                  onClick={() => handleShortcutBalance(val)}
+                  onClick={() => updateLobbyRule('startingBalance', val)}
                   className={`py-1.5 rounded-lg font-mono text-xs font-bold border transition ${
-                    startingBalance === val
+                    effectiveConfig.startingBalance === val
                       ? 'bg-[#10B981]/20 border-[#10B981] text-[#10B981]'
                       : 'bg-[#070B12]/70 border-white/10 text-[#94A3B8] hover:text-[#F8FAFC]'
-                  }`}
+                    }`}
                 >
                   {formatINR(val)}
                 </button>
@@ -361,7 +405,7 @@ export default function LobbyPage() {
                 Boot Amount (Ante)
               </label>
               <span className="font-mono text-xs font-bold text-[#FBBF24]">
-                {formatINR(bootAmount)}
+                {formatINR(effectiveConfig.bootAmount)}
               </span>
             </div>
             <div className="relative">
@@ -369,8 +413,10 @@ export default function LobbyPage() {
               <input
                 type="number"
                 min={1}
-                value={bootAmountInput}
-                onChange={(e) => setBootAmountInput(e.target.value)}
+                value={effectiveConfig.bootAmount}
+                onChange={(e) =>
+                  updateLobbyRule('bootAmount', Number(e.target.value))
+                }
                 placeholder="Enter boot ₹"
                 className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#070B12] border border-white/15 font-mono text-sm font-bold text-[#F8FAFC] focus:outline-none focus:border-[#FBBF24]"
               />
@@ -380,12 +426,12 @@ export default function LobbyPage() {
                 <button
                   key={val}
                   type="button"
-                  onClick={() => handleShortcutBoot(val)}
+                  onClick={() => updateLobbyRule('bootAmount', val)}
                   className={`py-1.5 rounded-lg font-mono text-xs font-bold border transition ${
-                    bootAmount === val
+                    effectiveConfig.bootAmount === val
                       ? 'bg-[#FBBF24]/20 border-[#FBBF24] text-[#FBBF24]'
                       : 'bg-[#070B12]/70 border-white/10 text-[#94A3B8] hover:text-[#F8FAFC]'
-                  }`}
+                    }`}
                 >
                   {formatINR(val)}
                 </button>
@@ -400,7 +446,10 @@ export default function LobbyPage() {
               onClick={() => setShowAdvanced((v) => !v)}
               className="w-full flex items-center justify-between py-1.5 text-xs font-semibold text-[#94A3B8] hover:text-[#F8FAFC]"
             >
-              <span>Advanced Table Rules</span>
+              <span>
+                Advanced Table Rules (Chaal {formatINR(effectiveConfig.chaalLimit)} • Pot{' '}
+                {formatINR(effectiveConfig.potLimit)})
+              </span>
               {showAdvanced ? (
                 <ChevronUp className="w-4 h-4" />
               ) : (
@@ -417,9 +466,11 @@ export default function LobbyPage() {
                     </label>
                     <input
                       type="number"
-                      min={bootAmount * 4}
-                      value={chaalLimitInput}
-                      onChange={(e) => setChaalLimitInput(e.target.value)}
+                      min={4}
+                      value={effectiveConfig.chaalLimit}
+                      onChange={(e) =>
+                        updateLobbyRule('chaalLimit', Number(e.target.value))
+                      }
                       className="w-full px-3 py-2 rounded-xl bg-[#070B12] border border-white/15 font-mono text-sm text-[#F8FAFC]"
                     />
                   </div>
@@ -429,9 +480,11 @@ export default function LobbyPage() {
                     </label>
                     <input
                       type="number"
-                      min={bootAmount * 8}
-                      value={potLimitInput}
-                      onChange={(e) => setPotLimitInput(e.target.value)}
+                      min={8}
+                      value={effectiveConfig.potLimit}
+                      onChange={(e) =>
+                        updateLobbyRule('potLimit', Number(e.target.value))
+                      }
                       className="w-full px-3 py-2 rounded-xl bg-[#070B12] border border-white/15 font-mono text-sm text-[#F8FAFC]"
                     />
                   </div>
@@ -441,8 +494,13 @@ export default function LobbyPage() {
                   <span>Allow Side Show (Back Show)</span>
                   <input
                     type="checkbox"
-                    checked={allowSideShow}
-                    onChange={(e) => setAllowSideShow(e.target.checked)}
+                    checked={effectiveConfig.allowSideShow}
+                    onChange={(e) =>
+                      setLobbyOverrides((prev) => ({
+                        ...prev,
+                        allowSideShow: e.target.checked,
+                      }))
+                    }
                     className="w-4 h-4 accent-[#10B981]"
                   />
                 </label>
@@ -451,8 +509,13 @@ export default function LobbyPage() {
                   <span>Allow Mid-Game Rebuys</span>
                   <input
                     type="checkbox"
-                    checked={allowRebuys}
-                    onChange={(e) => setAllowRebuys(e.target.checked)}
+                    checked={effectiveConfig.allowRebuys}
+                    onChange={(e) =>
+                      setLobbyOverrides((prev) => ({
+                        ...prev,
+                        allowRebuys: e.target.checked,
+                      }))
+                    }
                     className="w-4 h-4 accent-[#10B981]"
                   />
                 </label>
@@ -465,7 +528,11 @@ export default function LobbyPage() {
         <button
           type="button"
           onClick={handleStart}
-          disabled={playerNames.length < 2 || startingBalance <= 0 || bootAmount <= 0}
+          disabled={
+            playerNames.length < 2 ||
+            effectiveConfig.startingBalance <= 0 ||
+            effectiveConfig.bootAmount <= 0
+          }
           className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#070B12] font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_28px_rgba(16,185,129,0.4)] hover:brightness-110 active:scale-[0.98] transition disabled:opacity-40 disabled:pointer-events-none"
         >
           {playerNames.length < 2

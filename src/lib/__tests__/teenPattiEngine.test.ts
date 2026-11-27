@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateStandardTableConfig,
   canRequestShow,
   canRequestSideShow,
   getStakeOptions,
@@ -200,5 +201,27 @@ describe('teenPattiEngine', () => {
     state = seeCardsForPlayerState(state, 2);
     expect(state.players[2].status).toBe('SEEN');
     expect(state.players[1].status).toBe('BLIND');
+  });
+
+  it('auto-calculates standard table ratios from any single rule field', () => {
+    const fromBalance = calculateStandardTableConfig('startingBalance', 5000, defaultConfig);
+    expect(fromBalance.bootAmount).toBe(50);
+    expect(fromBalance.chaalLimit).toBe(6400);
+    expect(fromBalance.potLimit).toBe(51200);
+
+    const fromBoot = calculateStandardTableConfig('bootAmount', 20, defaultConfig);
+    expect(fromBoot.startingBalance).toBe(2000);
+    expect(fromBoot.chaalLimit).toBe(2560);
+    expect(fromBoot.potLimit).toBe(20480);
+
+    const fromChaal = calculateStandardTableConfig('chaalLimit', 1280, defaultConfig);
+    expect(fromChaal.bootAmount).toBe(10);
+    expect(fromChaal.startingBalance).toBe(1000);
+    expect(fromChaal.potLimit).toBe(10240);
+
+    const fromPot = calculateStandardTableConfig('potLimit', 51200, defaultConfig);
+    expect(fromPot.bootAmount).toBe(50);
+    expect(fromPot.startingBalance).toBe(5000);
+    expect(fromPot.chaalLimit).toBe(6400);
   });
 });
