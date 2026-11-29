@@ -48,21 +48,23 @@ export function ActionDock({
 }: ActionDockProps) {
   if (phase === 'ROUND_OVER') {
     return (
-      <div className="px-3 pb-3 pt-2.5 bg-[#070B12]/95 border-t border-white/10 shrink-0">
+      <div className="px-3 pb-3 pt-2.5 bg-[#090A0D]/95 border-t border-white/[0.07] shrink-0">
         {lastRoundWinner && (
-          <div className="mb-2.5 rounded-xl felt-surface border border-[#FBBF24]/45 px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
-            <div className="flex items-center gap-2 min-w-0">
-              <Trophy className="w-5 h-5 text-[#FBBF24] shrink-0" />
+          <div className="mb-2.5 rounded-xl felt-surface px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/35 flex items-center justify-center shrink-0">
+                <Trophy className="w-4 h-4 text-[#E8C75A]" />
+              </div>
               <div className="min-w-0">
-                <p className="text-xs text-[#94A3B8]">
-                  Round #{roundNumber} Winner
+                <p className="text-[10px] uppercase tracking-wider text-[#8A8F9E] font-semibold">
+                  Round {roundNumber} Winner
                 </p>
-                <p className="text-sm font-extrabold text-[#F8FAFC] truncate">
+                <p className="text-sm font-bold text-[#F4F4F5] truncate">
                   {lastRoundWinner.winnerNames.join(' & ')}
                 </p>
               </div>
             </div>
-            <span className="font-mono tabular-nums font-extrabold text-base text-[#FBBF24] shrink-0">
+            <span className="font-mono tabular-nums font-extrabold text-base text-[#E8C75A] shrink-0">
               +{formatINR(lastRoundWinner.potWon)}
             </span>
           </div>
@@ -72,16 +74,16 @@ export function ActionDock({
           <button
             type="button"
             onClick={onEndSession}
-            className="col-span-1 py-3.5 px-3 rounded-xl bg-[#131B26] border border-white/10 text-xs sm:text-sm font-semibold text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 active:scale-[0.98] transition"
+            className="col-span-1 py-3.5 px-3 rounded-xl btn-slate text-xs sm:text-sm font-semibold text-[#8A8F9E] hover:text-[#F4F4F5] transition"
           >
             End Game
           </button>
           <button
             type="button"
             onClick={onDealNextRound}
-            className="col-span-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#070B12] font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(16,185,129,0.4)] hover:brightness-110 active:scale-[0.98] transition"
+            className="col-span-2 py-3.5 px-4 rounded-xl btn-gold font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition"
           >
-            Deal Round #{roundNumber + 1}
+            Deal Round {roundNumber + 1}
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -106,19 +108,19 @@ export function ActionDock({
   const lowBalance = activePlayer.balance === 0;
 
   return (
-    <div className="px-3 pb-3 pt-2 bg-[#070B12]/95 border-t border-white/10 shrink-0 space-y-2">
+    <div className="px-3 pb-3 pt-2.5 bg-[#0C0E13]/95 border-t border-white/[0.07] shrink-0 space-y-2">
       {/* Turn Indicator */}
-      <div className="flex items-center justify-between text-xs px-1">
-        <div className="flex items-center gap-1.5 min-w-0">
+      <div className="flex items-center justify-between text-xs px-0.5">
+        <div className="flex items-center gap-2 min-w-0">
           <span
-            className="w-2.5 h-2.5 rounded-full shrink-0"
+            className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white/25"
             style={{ backgroundColor: activePlayer.avatarColor }}
           />
-          <span className="font-bold text-[#F8FAFC] truncate">
+          <span className="font-bold text-[#F4F4F5] truncate">
             {activePlayer.name}&apos;s Turn
           </span>
-          <span className="text-[#94A3B8]">
-            ({isBlind ? 'Blind 1×' : 'Seen 2×'})
+          <span className="text-[#8A8F9E]">
+            • {isBlind ? 'Blind (1×)' : 'Seen (2×)'}
           </span>
         </div>
 
@@ -126,7 +128,7 @@ export function ActionDock({
           <button
             type="button"
             onClick={onOpenRebuy}
-            className="inline-flex items-center gap-1 text-[#10B981] font-semibold hover:underline"
+            className="inline-flex items-center gap-1 text-[#E8C75A] font-semibold hover:underline"
           >
             <PlusCircle className="w-3.5 h-3.5" />
             Rebuy ₹
@@ -134,13 +136,13 @@ export function ActionDock({
         )}
       </div>
 
-      {/* Action Buttons */}
+      {/* Tactile Action Buttons */}
       <div className="grid grid-cols-2 gap-2">
         {isBlind && (
           <button
             type="button"
             onClick={onSeeCards}
-            className="col-span-2 py-2.5 px-3 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/45 text-[#38BDF8] font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#38BDF8]/25 active:scale-[0.98] transition"
+            className="col-span-2 py-2.5 px-3 rounded-xl btn-slate text-[#7DD3FC] font-bold text-sm flex items-center justify-center gap-2 transition"
           >
             <Eye className="w-4 h-4" />
             See Cards
@@ -150,7 +152,7 @@ export function ActionDock({
         <button
           type="button"
           onClick={onChaal}
-          className="py-3.5 px-3 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#070B12] font-extrabold text-sm sm:text-base flex flex-col items-center justify-center leading-tight shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:brightness-110 active:scale-[0.98] transition"
+          className="py-3 px-3 rounded-xl btn-emerald font-extrabold text-sm sm:text-base flex flex-col items-center justify-center leading-tight transition"
         >
           <span>{soleBettable ? 'Call & Show' : isChaalAllIn ? 'All-In' : 'Chaal'}</span>
           <span className="font-mono tabular-nums text-xs opacity-90">
@@ -162,10 +164,10 @@ export function ActionDock({
           type="button"
           onClick={onDouble}
           disabled={!canDouble || soleBettable || activePlayer.balance <= chaalCost}
-          className="py-3.5 px-3 rounded-xl bg-[#102A20] border border-[#10B981]/50 text-[#10B981] font-extrabold text-sm sm:text-base flex flex-col items-center justify-center leading-tight hover:bg-[#10B981]/20 active:scale-[0.98] transition disabled:opacity-35 disabled:pointer-events-none"
+          className="py-3 px-3 rounded-xl btn-slate text-[#F4F4F5] font-bold text-sm sm:text-base flex flex-col items-center justify-center leading-tight transition disabled:opacity-35 disabled:pointer-events-none"
         >
           <span>{isDoubleAllIn ? '2× All-In' : '2× Bet'}</span>
-          <span className="font-mono tabular-nums text-xs opacity-90">
+          <span className="font-mono tabular-nums text-xs text-[#8A8F9E]">
             {soleBettable
               ? 'All-In'
               : canDouble
@@ -178,7 +180,7 @@ export function ActionDock({
           <button
             type="button"
             onClick={onSideShow}
-            className="py-3 px-3 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/45 text-[#38BDF8] font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:bg-[#38BDF8]/25 active:scale-[0.98] transition"
+            className="py-2.5 px-3 rounded-xl btn-slate text-[#7DD3FC] font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
           >
             <Handshake className="w-4 h-4 shrink-0" />
             <span>Side Show ({formatINR(Math.min(activePlayer.balance, sideShowCost))})</span>
@@ -189,7 +191,7 @@ export function ActionDock({
           <button
             type="button"
             onClick={onShow}
-            className="py-3 px-3 rounded-xl bg-gradient-to-r from-[#FBBF24] to-[#D97706] text-[#070B12] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:brightness-110 active:scale-[0.98] transition"
+            className="py-2.5 px-3 rounded-xl btn-gold font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
           >
             <Trophy className="w-4 h-4 shrink-0" />
             <span>Show ({formatINR(Math.min(activePlayer.balance, showCost))})</span>
@@ -199,7 +201,7 @@ export function ActionDock({
         <button
           type="button"
           onClick={onPack}
-          className={`py-3 px-3 rounded-xl bg-[#F43F5E]/15 border border-[#F43F5E]/40 text-[#F43F5E] font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:bg-[#F43F5E]/25 active:scale-[0.98] transition ${
+          className={`py-2.5 px-3 rounded-xl btn-crimson font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition ${
             !sideShowCheck.eligible && !showEligible ? 'col-span-2' : ''
           }`}
         >

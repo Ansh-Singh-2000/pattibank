@@ -149,16 +149,16 @@ export default function LobbyPage() {
       <div className="w-full max-w-lg space-y-5">
         {/* Header */}
         <header className="flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.3)] shrink-0">
-              <Spade className="w-4 h-4 sm:w-5 sm:h-5 text-[#070B12] fill-[#070B12]" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-b from-[#E8C75A] to-[#B68E22] flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_6px_16px_-4px_rgba(212,175,55,0.35)] shrink-0">
+              <Spade className="w-4 h-4 sm:w-5 sm:h-5 text-[#090A0D] fill-[#090A0D]" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-[#F8FAFC] to-[#FBBF24] bg-clip-text text-transparent truncate">
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#F4F4F5] truncate">
                 PattiBank
               </h1>
-              <p className="text-[11px] text-[#94A3B8] truncate">
-                Digital Banker (INR ₹)
+              <p className="text-[11px] text-[#8A8F9E] truncate">
+                Teen Patti Banker • INR
               </p>
             </div>
           </div>
@@ -169,11 +169,11 @@ export default function LobbyPage() {
               onClick={() => router.push('/saved')}
               title="Saved Games"
               aria-label="Saved Games"
-              className="relative p-1.5 sm:p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#FBBF24] hover:bg-white/10 active:scale-95 transition"
+              className="relative p-1.5 sm:p-2 rounded-xl btn-slate text-[#E8C75A] transition"
             >
               <Bookmark className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               {mounted && savedGames.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#10B981] text-[#070B12] text-[8px] font-extrabold flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#22C55E] text-[#051B0E] text-[8px] font-extrabold flex items-center justify-center">
                   {savedGames.length}
                 </span>
               )}
@@ -183,7 +183,7 @@ export default function LobbyPage() {
               onClick={() => router.push('/history')}
               title="Match History"
               aria-label="Match History"
-              className="p-1.5 sm:p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 active:scale-95 transition"
+              className="p-1.5 sm:p-2 rounded-xl btn-slate text-[#8A8F9E] hover:text-[#F4F4F5] transition"
             >
               <History className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
@@ -192,14 +192,14 @@ export default function LobbyPage() {
               onClick={() => router.push('/settings')}
               title="App Settings"
               aria-label="App Settings"
-              className="p-1.5 sm:p-2 rounded-xl bg-[#131B26] border border-white/10 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 active:scale-95 transition"
+              className="p-1.5 sm:p-2 rounded-xl btn-slate text-[#8A8F9E] hover:text-[#F4F4F5] transition"
             >
               <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
             <button
               type="button"
               onClick={() => setGuideOpen(true)}
-              className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-[#131B26] border border-[#38BDF8]/35 text-[#38BDF8] text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 hover:bg-[#38BDF8]/15 active:scale-95 transition"
+              className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl btn-slate text-[#7DD3FC] text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 transition"
             >
               <BookOpen className="w-3.5 h-3.5" />
               Rules
@@ -240,14 +240,14 @@ export default function LobbyPage() {
         )}
 
         {/* Player Roster Builder */}
-        <section className="rounded-2xl bg-[#131B26]/90 backdrop-blur-md border border-white/10 p-4 space-y-3 shadow-xl">
+        <section className="rounded-2xl surface-card p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-[#F8FAFC] flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#10B981]" />
+              <h2 className="text-sm font-bold text-[#F4F4F5] flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#E8C75A]" />
                 Players ({playerNames.length}/10)
               </h2>
-              <p className="text-[11px] text-[#94A3B8]">
+              <p className="text-[11px] text-[#8A8F9E]">
                 Add friends in clockwise physical seating order
               </p>
             </div>
@@ -260,12 +260,12 @@ export default function LobbyPage() {
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Enter player name..."
               maxLength={18}
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#070B12] border border-white/15 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8]/50 focus:outline-none focus:border-[#10B981]"
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#090A0D] border border-white/10 text-sm text-[#F4F4F5] placeholder:text-[#8A8F9E]/50 focus:outline-none focus:border-[#D4AF37]"
             />
             <button
               type="submit"
               disabled={!newName.trim() || playerNames.length >= 10}
-              className="px-4 py-2.5 rounded-xl bg-[#10B981] text-[#070B12] font-bold text-sm inline-flex items-center gap-1 hover:brightness-110 disabled:opacity-40 transition"
+              className="px-4 py-2.5 rounded-xl btn-gold font-bold text-sm inline-flex items-center gap-1 disabled:opacity-40 transition"
             >
               <Plus className="w-4 h-4" />
               Add
@@ -342,13 +342,13 @@ export default function LobbyPage() {
         </section>
 
         {/* Stakes & Rules Card (Synced with Settings + Auto-Calculate) */}
-        <section className="rounded-2xl bg-[#131B26]/90 backdrop-blur-md border border-white/10 p-4 space-y-4 shadow-xl">
+        <section className="rounded-2xl surface-card p-4 space-y-4">
           {/* Auto-Calculate Toggle + Info Button */}
-          <div className="rounded-xl bg-[#102A20]/60 border border-[#10B981]/30 p-2.5 space-y-2">
+          <div className="rounded-xl felt-surface p-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <Sparkles className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
-                <span className="text-xs font-bold text-[#10B981] truncate">
+                <Sparkles className="w-3.5 h-3.5 text-[#E8C75A] shrink-0" />
+                <span className="text-xs font-bold text-[#E8C75A] truncate">
                   Auto-Calculate Standard Ratios
                 </span>
                 <button
@@ -356,7 +356,7 @@ export default function LobbyPage() {
                   onClick={() => setShowAutoCalcInfo((v) => !v)}
                   aria-label="Show auto-calculation rules"
                   title="Show calculation rules"
-                  className="p-1 rounded-full text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/10 transition shrink-0"
+                  className="p-1 rounded-full text-[#8A8F9E] hover:text-[#F4F4F5] hover:bg-white/10 transition shrink-0"
                 >
                   <Info className="w-3.5 h-3.5" />
                 </button>
@@ -368,7 +368,7 @@ export default function LobbyPage() {
                   updateSettings({ autoCalculateRules: e.target.checked })
                 }
                 aria-label="Toggle auto-calculate standard ratios"
-                className="w-4 h-4 accent-[#10B981] shrink-0 cursor-pointer"
+                className="w-4 h-4 accent-[#D4AF37] shrink-0 cursor-pointer"
               />
             </div>
 
@@ -556,7 +556,7 @@ export default function LobbyPage() {
             effectiveConfig.startingBalance <= 0 ||
             effectiveConfig.bootAmount <= 0
           }
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#070B12] font-extrabold text-base flex items-center justify-center gap-2 shadow-[0_0_28px_rgba(16,185,129,0.4)] hover:brightness-110 active:scale-[0.98] transition disabled:opacity-40 disabled:pointer-events-none"
+          className="w-full py-4 rounded-2xl btn-gold font-extrabold text-base flex items-center justify-center gap-2 transition disabled:opacity-40 disabled:pointer-events-none"
         >
           {playerNames.length < 2
             ? `Add ${2 - playerNames.length} More Player${2 - playerNames.length === 1 ? '' : 's'} to Start`

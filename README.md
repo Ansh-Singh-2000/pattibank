@@ -9,10 +9,10 @@
 - **Zero-Friction Lobby (`/`):** Start with an empty roster, add 2–10 players in clockwise physical seating order, and enter any custom **Starting Balance (`₹`)** and **Boot Amount (`₹`)** (with optional quick-fill shortcuts).
 - **Bulletproof Teen Patti Engine:**
   - Exact `BLIND` (`1×` / `2×`) vs. `SEEN` (`2×` / `4×`) stake calculations.
-  - Configurable **Chaal Limit** and **Pot Limit (Auto-Show)**.
+  - Realistic auto-calculated **Chaal Limit** (`50%` of starting balance, max `128× Boot`) and **Pot Limit** (`75%` of total table chips, max `1024× Boot`).
   - Full **Side Show (Back Show)** eligibility & Accept/Refuse/Compare flow.
-  - 2-player **Show** & **Split Pot** support, plus **All-In** handling for low balances.
-- **Zero-Scroll Single-Viewport Table (`/table`):** Automatically scales the seating grid (`normal`, `compact`, `ultra`) to fit `100dvh` on any phone screen with zero scrolling for 2–10 players.
+  - 2-player **Show**, **Split Pot**, and automatic **All-In** turn skipping & Auto-Show when players run out of chips.
+- **Zero-Scroll Single-Viewport Table (`/table`):** Automatically scales the seating grid (`normal`, `compact`, `ultra`) to fit `100dvh` on any phone screen with zero scrolling for 2–10 players, using an **Obsidian & Brushed Gold** tactile card-room UI with all actions cleanly placed in the bottom control dock.
 - **Interactive Seats:** Any `BLIND` player can tap **Open Cards** directly on their own seat card at any time; the active player can bid from either their seat card or the bottom thumb dock.
 - **1-Tap Undo & Mid-Game Rebuys:** 30-step undo history stack, mid-game chip rebuys, and add/remove player management.
 - **In-App Rules & Guide:** Tabbed drawer covering Teen Patti hand rankings, betting rules, and app usage instructions.

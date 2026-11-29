@@ -1,7 +1,6 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { Coins } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 
 interface PotArenaProps {
@@ -15,21 +14,27 @@ export function PotArena({ pot, potLimit, chaalLimit }: PotArenaProps) {
   const nearLimit = progress >= 75;
 
   return (
-    <div className="relative mx-3 mt-2.5 rounded-2xl felt-surface border border-[#10B981]/35 px-4 py-3 shadow-[0_10px_34px_rgba(0,0,0,0.5)] overflow-hidden shrink-0">
+    <div className="relative mx-3 mt-2.5 rounded-2xl felt-surface px-4 py-3 overflow-hidden shrink-0">
       <div className="relative flex items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-wider font-bold text-[#94A3B8]">
-            Total Pot (INR)
+          <p className="text-[10px] uppercase tracking-[0.12em] font-semibold text-[#8A8F9E]">
+            Table Pot
           </p>
-          <div className="flex items-center gap-2 mt-0.5">
-            <Coins className="w-5 h-5 text-[#FBBF24] shrink-0" />
+          <div className="flex items-center gap-2.5 mt-1">
+            {/* Realistic Casino Chip Emblem */}
+            <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#E8C75A] to-[#B68E22] p-0.5 shadow-md shrink-0 flex items-center justify-center">
+              <div className="w-full h-full rounded-full border border-dashed border-[#090A0D]/60 flex items-center justify-center text-[11px] font-black text-[#090A0D]">
+                ₹
+              </div>
+            </div>
+
             <AnimatePresence mode="popLayout">
               <motion.span
                 key={pot}
-                initial={{ scale: 0.9, opacity: 0.6 }}
+                initial={{ scale: 0.92, opacity: 0.6 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.18 }}
-                className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-[#FBBF24] drop-shadow-[0_0_14px_rgba(251,191,36,0.4)]"
+                transition={{ duration: 0.16 }}
+                className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-[#E8C75A] tracking-tight"
               >
                 {formatINR(pot)}
               </motion.span>
@@ -37,26 +42,26 @@ export function PotArena({ pot, potLimit, chaalLimit }: PotArenaProps) {
           </div>
         </div>
 
-        <div className="text-right text-[11px] text-[#94A3B8] font-mono tabular-nums space-y-0.5">
+        <div className="text-right text-[11px] text-[#8A8F9E] font-mono tabular-nums space-y-0.5">
           <div>
-            Chaal Cap: <span className="text-[#F8FAFC]">{formatINR(chaalLimit)}</span>
+            Chaal Cap <span className="text-[#F4F4F5] font-semibold">{formatINR(chaalLimit)}</span>
           </div>
           <div>
-            Auto-Show:{' '}
-            <span className={nearLimit ? 'text-[#FBBF24] font-bold' : 'text-[#F8FAFC]'}>
+            Auto-Show{' '}
+            <span className={nearLimit ? 'text-[#E8C75A] font-bold' : 'text-[#F4F4F5] font-semibold'}>
               {formatINR(potLimit)}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Pot Limit Progress Bar */}
-      <div className="relative mt-2.5 h-1.5 w-full rounded-full bg-black/45 overflow-hidden">
+      {/* Hairline Pot Limit Progress Track */}
+      <div className="relative mt-2.5 h-1.5 w-full rounded-full bg-black/50 overflow-hidden border border-white/[0.04]">
         <motion.div
           className={`h-full rounded-full ${
             nearLimit
-              ? 'bg-gradient-to-r from-[#FBBF24] to-[#F43F5E]'
-              : 'bg-gradient-to-r from-[#10B981] to-[#FBBF24]'
+              ? 'bg-gradient-to-r from-[#D4AF37] to-[#EF4444]'
+              : 'bg-gradient-to-r from-[#16A34A] to-[#D4AF37]'
           }`}
           initial={false}
           animate={{ width: `${progress}%` }}

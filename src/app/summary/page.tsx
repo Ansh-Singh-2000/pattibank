@@ -289,7 +289,7 @@ export default function SummaryPage() {
             type="button"
             onClick={handleShareImage}
             disabled={generatingImg}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#070B12] font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(16,185,129,0.35)] hover:brightness-110 active:scale-[0.98] transition disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl btn-gold font-extrabold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
             {imageShared ? (
               <>

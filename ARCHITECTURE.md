@@ -16,7 +16,7 @@ PattiBank/
 ├── src/
 │   ├── app/
 │   │   ├── favicon.ico               # 32x32 PattiBank favicon
-│   │   ├── globals.css               # Royal Velvet theme tokens, .felt-surface, .active-turn-ring
+│   │   ├── globals.css               # Obsidian & Brushed Gold design system (.surface-card, .felt-surface, .btn-gold, .btn-emerald, .btn-slate, .btn-crimson)
 │   │   ├── layout.tsx                # Fonts (Plus Jakarta Sans, JetBrains Mono), PWA metadata, <PwaRegister />
 │   │   ├── manifest.ts               # Next.js PWA manifest (/manifest.webmanifest)
 │   │   ├── page.tsx                  # Screen 1: Lobby / Table Setup (empty roster, custom INR inputs)
@@ -31,8 +31,8 @@ PattiBank/
 │   │   ├── table/
 │   │   │   ├── TopBar.tsx            # Round badge, Unit stake, Undo, Mute, Rules trigger, Menu
 │   │   │   ├── PotArena.tsx          # Center INR Pot display + Pot Limit progress bar
-│   │   │   ├── PlayerCard.tsx        # Seat card (normal/compact/ultra density, Open Cards, inline bid strip)
-│   │   │   └── ActionDock.tsx        # Bottom thumb-friendly betting controls & Round Over CTA
+│   │   │   ├── PlayerCard.tsx        # Clean seat tile (normal/compact/ultra density, All-In badge, no inline buttons)
+│   │   │   └── ActionDock.tsx        # Bottom tactile betting controls (See Cards, Chaal/Call & Show, 2x, Side Show, Show, Pack)
 │   │   └── modals/
 │   │       ├── HandRanksDrawer.tsx   # Tabbed drawer: "Rules & Hands" + "How to Use App"
 │   │       ├── ShowdownModal.tsx     # Winner picker for 2-player Show / Auto-Show + Split Pot
@@ -92,7 +92,9 @@ LOBBY ──(startGame)──▶ PLAYING
 | **Side Show / Show eligibility rules** | `src/lib/teenPattiEngine.ts` → `canRequestSideShow`, `canRequestShow` | Pure functions used by both engine and `ActionDock.tsx`. |
 | **Currency formatting (`₹` / INR)** | `src/lib/utils.ts` → `formatINR` | `formatChips` aliases `formatINR`. |
 | **Seat grid scaling / no-scroll layout** | `src/app/table/page.tsx` + `src/components/table/PlayerCard.tsx` | Density switches at `>= 5` (`compact`) and `>= 7` (`ultra`). |
-| **Theme colors, felt glow, pulse ring** | `src/app/globals.css` | Edit `@theme inline`, `.felt-surface`, `.active-turn-ring`. |
+| **Theme colors, surfaces & tactile buttons** | `src/app/globals.css` | Edit `@theme inline`, `.surface-card`, `.felt-surface`, `.btn-gold`, `.btn-emerald`, `.btn-slate`, `.btn-crimson`. |
+| **All-In skipping & Auto-Show** | `src/lib/teenPattiEngine.ts` → `getBettablePlayerIndices`, `placeBetState` | Skips `₹0` players; triggers `AUTO_SHOW` when no opponents have chips left. |
+| **Realistic Chaal & Pot Limit ratios** | `src/lib/teenPattiEngine.ts` → `calculateStandardTableConfig` | `Boot = 1% Balance`, `Chaal = min(128× Boot, 50% Balance)`, `Pot = min(1024× Boot, 75% Table Chips)`. |
 | **Add a new App Setting** | `src/types/game.ts` (`AppSettings`) → `src/store/useGameStore.ts` (`updateSettings`) → `src/app/settings/page.tsx` | Automatically persisted in `localStorage`. |
 | **Customize exported PNG result card** | `src/lib/shareSummaryImage.ts` → `generateSummaryImage` | Uses native HTML5 `<canvas>` (`1080px` wide). |
 | **Match History storage or UI** | `src/store/useGameStore.ts` (`endSession`, `matchHistory`) → `src/app/history/page.tsx` | `currentMatchRecorded` prevents duplicate entries. |

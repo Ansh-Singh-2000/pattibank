@@ -138,7 +138,7 @@ export default function SavedGamesPage() {
                   <button
                     type="button"
                     onClick={() => handleResume(game.id)}
-                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#070B12] font-extrabold text-xs flex items-center justify-center gap-1.5 hover:brightness-110 active:scale-[0.98] transition"
+                    className="w-full py-2.5 rounded-xl btn-gold font-extrabold text-xs flex items-center justify-center gap-1.5 transition"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     Resume This Table
