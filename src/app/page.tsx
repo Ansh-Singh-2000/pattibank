@@ -85,7 +85,12 @@ export default function LobbyPage() {
   ) => {
     const val = Math.max(1, rawValue || 0);
     if (autoCalc && val > 0) {
-      const calculated = calculateStandardTableConfig(field, val, effectiveConfig);
+      const calculated = calculateStandardTableConfig(
+        field,
+        val,
+        effectiveConfig,
+        Math.max(2, playerNames.length)
+      );
       setLobbyOverrides((prev) => ({
         ...prev,
         startingBalance: calculated.startingBalance,
@@ -369,10 +374,10 @@ export default function LobbyPage() {
 
             {showAutoCalcInfo && (
               <div className="rounded-lg bg-[#070B12]/70 border border-white/10 px-2.5 py-2 text-[11px] text-[#CBD5E1] space-y-0.5">
-                <p>Entering any one field updates the others using standard Teen Patti ratios:</p>
+                <p>Entering any one field updates the others using realistic table ratios:</p>
                 <p className="font-mono text-[#10B981]">• Boot = 1% of Starting Balance</p>
-                <p className="font-mono text-[#FBBF24]">• Chaal Limit = 128 × Boot</p>
-                <p className="font-mono text-[#38BDF8]">• Pot Limit (Auto-Show) = 1,024 × Boot</p>
+                <p className="font-mono text-[#FBBF24]">• Chaal Limit = 50% of Balance (max 128× Boot)</p>
+                <p className="font-mono text-[#38BDF8]">• Pot Limit = 75% of Total Table Chips</p>
               </div>
             )}
           </div>

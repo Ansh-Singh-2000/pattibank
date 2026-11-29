@@ -1,10 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Eye, PlusCircle } from 'lucide-react';
 import { cn, formatINR } from '@/lib/utils';
-import { getStakeOptions } from '@/lib/teenPattiEngine';
-import type { GamePhase, Player } from '@/types/game';
+import type { Player } from '@/types/game';
 
 export type CardDensity = 'normal' | 'compact' | 'ultra';
 
@@ -12,45 +10,19 @@ interface PlayerCardProps {
   player: Player;
   isActive: boolean;
   isDealer: boolean;
-  phase: GamePhase;
-  currentBlindStake: number;
-  chaalLimit: number;
-  allowRebuys: boolean;
-  showInlineActions: boolean;
   density?: CardDensity;
-  onSeeCards: (playerId: string) => void;
-  onChaal: () => void;
-  onDouble: () => void;
-  onPack: () => void;
-  onQuickRebuy: (playerId: string) => void;
 }
 
 export function PlayerCard({
   player,
   isActive,
   isDealer,
-  phase,
-  currentBlindStake,
-  chaalLimit,
-  allowRebuys,
-  showInlineActions,
   density = 'normal',
-  onSeeCards,
-  onChaal,
-  onDouble,
-  onPack,
-  onQuickRebuy,
 }: PlayerCardProps) {
   const isPacked = player.status === 'PACKED';
   const isBlind = player.status === 'BLIND';
   const isSeen = player.status === 'SEEN';
-  const isPlaying = phase === 'PLAYING';
-
-  const { chaalCost, doubleCost, canDouble } = getStakeOptions(
-    player.status,
-    currentBlindStake,
-    chaalLimit
-  );
+  const isAllIn = !isPacked && player.balance === 0;
 
   const isUltra = density === 'ultra';
   const isCompact = density === 'compact';
@@ -67,7 +39,7 @@ export function PlayerCard({
         isPacked && 'opacity-45 grayscale-[35%]'
       )}
     >
-      {/* Top Row: Avatar, Name, Dealer Badge */}
+      {/* Top Row: Avatar, Name, Dealer/Turn Badges */}
       <div className="flex items-center justify-between gap-1 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <div
@@ -129,13 +101,13 @@ export function PlayerCard({
             isPacked && 'bg-white/5 text-[#94A3B8] border border-white/10'
           )}
         >
-          {isBlind && (isUltra ? '🙈 BLIND' : '🙈 BLIND')}
-          {isSeen && (isUltra ? '👀 SEEN' : '👀 SEEN')}
+          {isBlind && '🙈 BLIND'}
+          {isSeen && '👀 SEEN'}
           {isPacked && (isUltra ? '🏳️ OUT' : '🏳️ PACKED')}
         </span>
       </div>
 
-      {/* Interactive Seat Controls */}
+      {/* Bottom Row: Pot Contribution & All-In Indicator (No buttons on player boxes) */}
       <div className="flex items-center justify-between gap-1">
         <span
           className={cn(
@@ -143,67 +115,20 @@ export function PlayerCard({
             isUltra ? 'text-[9px]' : 'text-[11px]'
           )}
         >
-          Pot: {formatINR(player.roundContribution)}
+          In pot: {formatINR(player.roundContribution)}
         </span>
 
-        <div className="flex items-center gap-1 shrink-0">
-          {isPlaying && isBlind && (
-            <button
-              type="button"
-              onClick={() => onSeeCards(player.id)}
-              className={cn(
-                'inline-flex items-center gap-1 rounded-lg bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] font-bold hover:bg-[#38BDF8]/25 active:scale-95 transition',
-                isUltra ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'
-              )}
-            >
-              <Eye className={isUltra ? 'w-2.5 h-2.5' : 'w-3 h-3'} />
-              {isUltra ? 'See' : 'Open Cards'}
-            </button>
-          )}
-
-          {player.balance === 0 && allowRebuys && (
-            <button
-              type="button"
-              onClick={() => onQuickRebuy(player.id)}
-              className={cn(
-                'inline-flex items-center gap-1 rounded-lg bg-[#10B981]/20 border border-[#10B981]/40 text-[#10B981] font-bold hover:bg-[#10B981]/30 active:scale-95 transition',
-                isUltra ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'
-              )}
-            >
-              <PlusCircle className={isUltra ? 'w-2.5 h-2.5' : 'w-3 h-3'} />
-              Rebuy
-            </button>
-          )}
-        </div>
+        {isAllIn && (
+          <span
+            className={cn(
+              'rounded-md bg-[#FBBF24]/15 border border-[#FBBF24]/40 text-[#FBBF24] font-extrabold uppercase tracking-wider shrink-0',
+              isUltra ? 'px-1 py-0.5 text-[8px]' : 'px-1.5 py-0.5 text-[9px]'
+            )}
+          >
+            All-In
+          </span>
+        )}
       </div>
-
-      {/* Quick Inline Bid Strip for Active Player (hidden in ultra-dense 9-10p mode so bottom ActionDock handles it cleanly) */}
-      {isPlaying && isActive && showInlineActions && !isUltra && (
-        <div className="grid grid-cols-3 gap-1 pt-1 border-t border-white/10">
-          <button
-            type="button"
-            onClick={onChaal}
-            className="py-1 px-1 rounded-lg bg-[#10B981] text-[#070B12] text-[10px] font-extrabold font-mono tabular-nums hover:brightness-110 active:scale-95 transition truncate"
-          >
-            Chaal {formatINR(Math.min(player.balance, chaalCost))}
-          </button>
-          <button
-            type="button"
-            onClick={onDouble}
-            disabled={!canDouble || player.balance <= chaalCost}
-            className="py-1 px-1 rounded-lg bg-[#10B981]/20 border border-[#10B981]/45 text-[#10B981] text-[10px] font-extrabold font-mono tabular-nums hover:bg-[#10B981]/30 active:scale-95 transition disabled:opacity-30 truncate"
-          >
-            2× {formatINR(Math.min(player.balance, doubleCost))}
-          </button>
-          <button
-            type="button"
-            onClick={onPack}
-            className="py-1 px-1 rounded-lg bg-[#F43F5E]/20 border border-[#F43F5E]/40 text-[#F43F5E] text-[10px] font-extrabold hover:bg-[#F43F5E]/30 active:scale-95 transition"
-          >
-            Pack
-          </button>
-        </div>
-      )}
     </motion.div>
   );
 }

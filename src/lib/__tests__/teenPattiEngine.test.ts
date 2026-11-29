@@ -203,25 +203,61 @@ describe('teenPattiEngine', () => {
     expect(state.players[1].status).toBe('BLIND');
   });
 
-  it('auto-calculates standard table ratios from any single rule field', () => {
-    const fromBalance = calculateStandardTableConfig('startingBalance', 5000, defaultConfig);
+  it('auto-calculates realistic table ratios from any single rule field', () => {
+    const fromBalance = calculateStandardTableConfig('startingBalance', 5000, defaultConfig, 3);
     expect(fromBalance.bootAmount).toBe(50);
-    expect(fromBalance.chaalLimit).toBe(6400);
-    expect(fromBalance.potLimit).toBe(51200);
+    expect(fromBalance.chaalLimit).toBe(2500);
+    expect(fromBalance.potLimit).toBe(11250);
 
-    const fromBoot = calculateStandardTableConfig('bootAmount', 20, defaultConfig);
+    const fromBoot = calculateStandardTableConfig('bootAmount', 20, defaultConfig, 3);
     expect(fromBoot.startingBalance).toBe(2000);
-    expect(fromBoot.chaalLimit).toBe(2560);
-    expect(fromBoot.potLimit).toBe(20480);
+    expect(fromBoot.chaalLimit).toBe(1000);
+    expect(fromBoot.potLimit).toBe(4500);
 
-    const fromChaal = calculateStandardTableConfig('chaalLimit', 1280, defaultConfig);
-    expect(fromChaal.bootAmount).toBe(10);
+    const fromChaal = calculateStandardTableConfig('chaalLimit', 500, defaultConfig, 3);
     expect(fromChaal.startingBalance).toBe(1000);
-    expect(fromChaal.potLimit).toBe(10240);
+    expect(fromChaal.bootAmount).toBe(10);
+    expect(fromChaal.potLimit).toBe(2250);
 
-    const fromPot = calculateStandardTableConfig('potLimit', 51200, defaultConfig);
-    expect(fromPot.bootAmount).toBe(50);
-    expect(fromPot.startingBalance).toBe(5000);
-    expect(fromPot.chaalLimit).toBe(6400);
+    const fromPot = calculateStandardTableConfig('potLimit', 2250, defaultConfig, 3);
+    expect(fromPot.startingBalance).toBe(1000);
+    expect(fromPot.bootAmount).toBe(10);
+    expect(fromPot.chaalLimit).toBe(500);
+  });
+
+  it('skips 0-balance All-In players and triggers AUTO_SHOW when no opponents have chips left', () => {
+    let state = makeInitialSnapshot(3);
+    // P1 and P2 go to 0 balance (All-In), P0 still has 830
+    state = {
+      ...state,
+      currentBlindStake: 160,
+      players: [
+        { ...state.players[0], balance: 830, status: 'SEEN' },
+        { ...state.players[1], balance: 0, status: 'SEEN', isAllIn: true },
+        { ...state.players[2], balance: 0, status: 'SEEN', isAllIn: true },
+      ],
+      activePlayerIndex: 0,
+    };
+
+    // P0 calls Chaal -> since P1 and P2 have 0 balance, AUTO_SHOW triggers immediately!
+    state = placeBetState(state, 'CHAAL');
+    expect(state.phase).toBe('SHOWDOWN');
+    expect(state.pendingShowdown?.type).toBe('AUTO_SHOW');
+    expect(state.pendingShowdown?.finalistIndices).toEqual([0, 1, 2]);
+  });
+
+  it('blocks a 0-balance player from betting directly', () => {
+    let state = makeInitialSnapshot(3);
+    state = {
+      ...state,
+      players: [
+        state.players[0],
+        { ...state.players[1], balance: 0, isAllIn: true },
+        state.players[2],
+      ],
+      activePlayerIndex: 1,
+    };
+    const next = placeBetState(state, 'CHAAL');
+    expect(next).toBe(state);
   });
 });

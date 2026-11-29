@@ -101,8 +101,8 @@ const initialSnapshot: GameSnapshot = {
   config: {
     startingBalance: 1000,
     bootAmount: 10,
-    chaalLimit: 1280,
-    potLimit: 10240,
+    chaalLimit: 500,
+    potLimit: 2250,
     allowSideShow: true,
     allowRebuys: true,
   },

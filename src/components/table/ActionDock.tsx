@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, Eye, Flag, Handshake, PlusCircle, Trophy } from 'lucide-react';
-import { getStakeOptions, canRequestSideShow, canRequestShow } from '@/lib/teenPattiEngine';
+import { getBettablePlayerIndices, getStakeOptions, canRequestSideShow, canRequestShow } from '@/lib/teenPattiEngine';
 import { formatINR } from '@/lib/utils';
 import type { GamePhase, Player, TableConfig } from '@/types/game';
 
@@ -98,6 +98,8 @@ export function ActionDock({
 
   const sideShowCheck = canRequestSideShow(players, activePlayerIndex, config);
   const showEligible = canRequestShow(players);
+  const bettableCount = getBettablePlayerIndices(players).length;
+  const soleBettable = bettableCount <= 1;
 
   const isChaalAllIn = activePlayer.balance < chaalCost;
   const isDoubleAllIn = activePlayer.balance < doubleCost;
@@ -150,7 +152,7 @@ export function ActionDock({
           onClick={onChaal}
           className="py-3.5 px-3 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#070B12] font-extrabold text-sm sm:text-base flex flex-col items-center justify-center leading-tight shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:brightness-110 active:scale-[0.98] transition"
         >
-          <span>{isChaalAllIn ? 'All-In' : 'Chaal'}</span>
+          <span>{soleBettable ? 'Call & Show' : isChaalAllIn ? 'All-In' : 'Chaal'}</span>
           <span className="font-mono tabular-nums text-xs opacity-90">
             {formatINR(Math.min(activePlayer.balance, chaalCost))}
           </span>
@@ -159,12 +161,14 @@ export function ActionDock({
         <button
           type="button"
           onClick={onDouble}
-          disabled={!canDouble || activePlayer.balance <= chaalCost}
+          disabled={!canDouble || soleBettable || activePlayer.balance <= chaalCost}
           className="py-3.5 px-3 rounded-xl bg-[#102A20] border border-[#10B981]/50 text-[#10B981] font-extrabold text-sm sm:text-base flex flex-col items-center justify-center leading-tight hover:bg-[#10B981]/20 active:scale-[0.98] transition disabled:opacity-35 disabled:pointer-events-none"
         >
           <span>{isDoubleAllIn ? '2× All-In' : '2× Bet'}</span>
           <span className="font-mono tabular-nums text-xs opacity-90">
-            {canDouble
+            {soleBettable
+              ? 'All-In'
+              : canDouble
               ? formatINR(Math.min(activePlayer.balance, doubleCost))
               : 'Maxed'}
           </span>

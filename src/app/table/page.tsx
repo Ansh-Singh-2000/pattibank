@@ -31,7 +31,6 @@ export default function TablePage() {
     settings,
     toggleMute,
     seeCards,
-    seeCardsForPlayer,
     placeBet,
     packPlayer,
     requestSideShow,
@@ -132,17 +131,7 @@ export default function TablePage() {
                   player={player}
                   isActive={phase === 'PLAYING' && idx === activePlayerIndex}
                   isDealer={idx === dealerIndex}
-                  phase={phase}
-                  currentBlindStake={currentBlindStake}
-                  chaalLimit={config.chaalLimit}
-                  allowRebuys={config.allowRebuys}
-                  showInlineActions={settings.showInlineSeatActions}
                   density={density}
-                  onSeeCards={seeCardsForPlayer}
-                  onChaal={() => placeBet('CHAAL')}
-                  onDouble={() => placeBet('DOUBLE')}
-                  onPack={handlePack}
-                  onQuickRebuy={(id) => rebuyPlayer(id, config.startingBalance)}
                 />
               ))}
             </div>

@@ -6,17 +6,19 @@ import type {
 } from '@/types/game';
 
 /**
- * Auto-calculates standard Teen Patti table rules when any single rule field changes:
+ * Auto-calculates realistic Teen Patti table rules when any single rule field changes:
  * - bootAmount = 1% of startingBalance (startingBalance = 100 * bootAmount)
- * - chaalLimit = 128 * bootAmount
- * - potLimit = 1024 * bootAmount
+ * - chaalLimit = min(128 * bootAmount, max(8 * bootAmount, 50% of startingBalance))
+ * - potLimit = min(1024 * bootAmount, max(16 * bootAmount, 75% of total table chips))
  */
 export function calculateStandardTableConfig(
   changedField: 'startingBalance' | 'bootAmount' | 'chaalLimit' | 'potLimit',
   rawValue: number,
-  current: TableConfig
+  current: TableConfig,
+  playerCount = 3
 ): TableConfig {
   const val = Math.max(1, Math.round(rawValue));
+  const seats = Math.max(2, playerCount);
   let bootAmount = current.bootAmount;
   let startingBalance = current.startingBalance;
   let chaalLimit = current.chaalLimit;
@@ -25,23 +27,41 @@ export function calculateStandardTableConfig(
   if (changedField === 'startingBalance') {
     startingBalance = Math.max(10, val);
     bootAmount = Math.max(1, Math.round(startingBalance * 0.01));
-    chaalLimit = bootAmount * 128;
-    potLimit = bootAmount * 1024;
+    chaalLimit = Math.min(
+      bootAmount * 128,
+      Math.max(bootAmount * 8, Math.round(startingBalance * 0.5))
+    );
+    potLimit = Math.min(
+      bootAmount * 1024,
+      Math.max(bootAmount * 16, Math.round(startingBalance * seats * 0.75))
+    );
   } else if (changedField === 'bootAmount') {
     bootAmount = val;
     startingBalance = bootAmount * 100;
-    chaalLimit = bootAmount * 128;
-    potLimit = bootAmount * 1024;
+    chaalLimit = Math.min(
+      bootAmount * 128,
+      Math.max(bootAmount * 8, Math.round(startingBalance * 0.5))
+    );
+    potLimit = Math.min(
+      bootAmount * 1024,
+      Math.max(bootAmount * 16, Math.round(startingBalance * seats * 0.75))
+    );
   } else if (changedField === 'chaalLimit') {
-    chaalLimit = Math.max(4, val);
-    bootAmount = Math.max(1, Math.round(chaalLimit / 128));
-    startingBalance = bootAmount * 100;
-    potLimit = bootAmount * 1024;
+    chaalLimit = Math.max(8, val);
+    startingBalance = Math.max(10, chaalLimit * 2);
+    bootAmount = Math.max(1, Math.round(startingBalance * 0.01));
+    potLimit = Math.min(
+      bootAmount * 1024,
+      Math.max(bootAmount * 16, Math.round(startingBalance * seats * 0.75))
+    );
   } else if (changedField === 'potLimit') {
-    potLimit = Math.max(8, val);
-    bootAmount = Math.max(1, Math.round(potLimit / 1024));
-    startingBalance = bootAmount * 100;
-    chaalLimit = bootAmount * 128;
+    potLimit = Math.max(16, val);
+    startingBalance = Math.max(10, Math.round(potLimit / (seats * 0.75)));
+    bootAmount = Math.max(1, Math.round(startingBalance * 0.01));
+    chaalLimit = Math.min(
+      bootAmount * 128,
+      Math.max(bootAmount * 8, Math.round(startingBalance * 0.5))
+    );
   }
 
   return {
@@ -64,7 +84,17 @@ export function getActivePlayerIndices(players: Player[]): number[] {
 }
 
 /**
- * Finds the next non-packed player clockwise from `fromIndex`.
+ * Returns indices of all non-packed players who still have chips (balance > 0).
+ */
+export function getBettablePlayerIndices(players: Player[]): number[] {
+  return players.reduce<number[]>((acc, p, idx) => {
+    if (p.status !== 'PACKED' && p.balance > 0) acc.push(idx);
+    return acc;
+  }, []);
+}
+
+/**
+ * Finds the next non-packed player with balance > 0 clockwise from `fromIndex`.
  */
 export function getNextActivePlayerIndex(
   players: Player[],
@@ -75,7 +105,7 @@ export function getNextActivePlayerIndex(
 
   for (let offset = 1; offset <= total; offset++) {
     const idx = (fromIndex + offset) % total;
-    if (players[idx].status !== 'PACKED') {
+    if (players[idx].status !== 'PACKED' && players[idx].balance > 0) {
       return idx;
     }
   }
@@ -322,12 +352,13 @@ export function placeBetState(
 
   const idx = state.activePlayerIndex;
   const player = state.players[idx];
-  if (!player || player.status === 'PACKED') return state;
+  if (!player || player.status === 'PACKED' || player.balance <= 0) return state;
 
   const { chaalCost, doubleCost, canDouble, nextBlindStakeOnDouble } =
     getStakeOptions(player.status, state.currentBlindStake, state.config.chaalLimit);
 
-  const useDouble = mode === 'DOUBLE' && canDouble;
+  const bettableBefore = getBettablePlayerIndices(state.players);
+  const useDouble = mode === 'DOUBLE' && canDouble && bettableBefore.length > 1;
   const requiredAmount = useDouble ? doubleCost : chaalCost;
   const actualPaid = Math.min(player.balance, requiredAmount);
   const isAllIn = player.balance <= requiredAmount;
@@ -348,7 +379,12 @@ export function placeBetState(
       : p
   );
 
-  if (newPot >= state.config.potLimit) {
+  const bettableAfter = getBettablePlayerIndices(updatedPlayers);
+  const noMoreOpponentsWithChips =
+    bettableAfter.length === 0 ||
+    (bettableAfter.length === 1 && bettableAfter[0] === idx);
+
+  if (newPot >= state.config.potLimit || noMoreOpponentsWithChips) {
     const finalists = getActivePlayerIndices(updatedPlayers);
     return {
       ...state,
@@ -430,6 +466,19 @@ export function packPlayerState(state: GameSnapshot): GameSnapshot {
         winnerNames: [winner.name],
         potWon: state.pot,
         winType: 'LAST_STANDING',
+      },
+    };
+  }
+
+  const bettableAfter = getBettablePlayerIndices(updatedPlayers);
+  if (bettableAfter.length === 0) {
+    return {
+      ...state,
+      players: updatedPlayers,
+      phase: 'SHOWDOWN',
+      pendingShowdown: {
+        type: 'AUTO_SHOW',
+        finalistIndices: remainingIndices,
       },
     };
   }
